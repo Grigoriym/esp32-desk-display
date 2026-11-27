@@ -108,12 +108,12 @@ cJSON is pulled in automatically by the component manager.
 
 ## Dashboard
 
-`server/` holds an InfluxDB 2 + Grafana setup in Docker Compose. The display
-POSTs indoor, outdoor, air-quality and device values (heap, WiFi signal,
-uptime) every minute, and catches up on what it saved if the server was
-down. Run it on an always-on machine on the display's LAN:
-see [`server/README.md`](server/README.md) and
-[`server/INSTALL.md`](server/INSTALL.md).
+The display POSTs indoor, outdoor, air-quality and device values (heap,
+WiFi signal, uptime) every minute to an InfluxDB 2 + Grafana setup, and
+catches up on what it saved if the server was down. Each reading is tagged
+with the room it's in (`METRICS_ROOM` in `main/metrics_secrets.h`). The
+server lives in its own repo, [esp32-home-dashboard](https://github.com/Grigoriym/esp32-home-dashboard) (it was `server/` here until
+2026-11-27).
 
 ## Phone access and API
 
@@ -190,7 +190,6 @@ main/
                     host-tested), page in web_index.html
 test/               host unit tests + fixtures
 tools/              test, format, lint, size and serial scripts
-server/             InfluxDB + Grafana (Docker Compose)
 docs/WIRING.md      pin table
 enclosure/          OpenSCAD case model, printed STL sets, assembly page
 ```

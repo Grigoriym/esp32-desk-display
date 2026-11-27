@@ -4,7 +4,7 @@
 #include "esp_err.h"
 #include "metrics_format.h"
 
-// Starts the upload task for the dashboard (server/). ESP_ERR_NOT_SUPPORTED
+// Starts the upload task for the home dashboard (esp32-home-dashboard repo). ESP_ERR_NOT_SUPPORTED
 // when metrics_secrets.h leaves METRICS_HOST empty: uploads stay off.
 esp_err_t metrics_start(void);
 

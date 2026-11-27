@@ -452,7 +452,7 @@ static void tick_health(app_state_t *st)
     health_log();
 }
 
-// Readings to the dashboard (server/), handed to the upload task.
+// Readings to the home dashboard, handed to the upload task.
 static void tick_metrics(app_state_t *st)
 {
     if (++st->seconds_since_metrics < METRICS_SECONDS) return;

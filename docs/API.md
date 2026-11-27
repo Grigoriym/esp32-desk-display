@@ -230,7 +230,7 @@ keep showing the last data, marked stale.
 - **Unknown fields**: new fields may be added; ignore ones you don't know.
   A removed or renamed field changes `status.example.json` in this repo.
 - No history is available from the device. The readings also go to the
-  home InfluxDB/Grafana dashboard (see `server/README.md`), but that's
+  home InfluxDB/Grafana dashboard (the esp32-home-dashboard repo), but that's
   separate and not part of this API.
 
 ## Trying it out
