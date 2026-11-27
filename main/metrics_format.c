@@ -1,8 +1,7 @@
 #include <stdio.h>
+#include <string.h>
 #include "metrics_format.h"
 #include "backlog_ring.h"
-
-#define TAGS ",device=desk "
 
 #define HAS_INDOOR  0x01u
 #define HAS_CO2     0x02u
@@ -71,29 +70,30 @@ void metrics_record_make(const screen_data_t *d, const metrics_device_t *dev, lo
         else used += (size_t)n_;                                \
     } while (0)
 
-int metrics_format(const metrics_record_t *r, char *buf, size_t len)
+int metrics_format(const metrics_record_t *r, const char *tags, char *buf, size_t len)
 {
     if (len == 0) return -1;
+    buf[0] = '\0';
+    if (strlen(tags) >= METRICS_TAGS_MAX) return -1;
     size_t used = 0;
     bool ok = true;
-    buf[0] = '\0';
     char stamp[16] = "";
     if (r->time_utc != 0) snprintf(stamp, sizeof(stamp), " %lu", (unsigned long)r->time_utc);
     if (r->flags & HAS_INDOOR) {
-        PUT("indoor" TAGS "temp_c=%.2f,humidity=%.1f,pressure_hpa=%.2f%s\n", (double)r->temp_c100 / 100.0,
+        PUT("indoor,%s temp_c=%.2f,humidity=%.1f,pressure_hpa=%.2f%s\n", tags, (double)r->temp_c100 / 100.0,
             (double)r->humidity_x10 / 10.0, (double)r->pressure_x10 / 10.0, stamp);
     }
-    if (r->flags & HAS_CO2) PUT("co2" TAGS "ppm=%d%s\n", r->co2_ppm, stamp);
+    if (r->flags & HAS_CO2) PUT("co2,%s ppm=%d%s\n", tags, r->co2_ppm, stamp);
     if (r->flags & HAS_WEATHER) {
-        PUT("outdoor" TAGS "temp_c=%d,wind_kmh=%d,uv=%d,weather_code=%d%s\n", r->out_temp_c, r->wind_kmh,
+        PUT("outdoor,%s temp_c=%d,wind_kmh=%d,uv=%d,weather_code=%d%s\n", tags, r->out_temp_c, r->wind_kmh,
             r->uv, r->weather_code, stamp);
     }
     if (r->flags & HAS_AIR) {
-        PUT("air" TAGS "aqi=%d,alder=%d,birch=%d,grass=%d,mugwort=%d,ragweed=%d%s\n", r->aqi,
+        PUT("air,%s aqi=%d,alder=%d,birch=%d,grass=%d,mugwort=%d,ragweed=%d%s\n", tags, r->aqi,
             r->pollen[POLLEN_ALDER], r->pollen[POLLEN_BIRCH], r->pollen[POLLEN_GRASS],
             r->pollen[POLLEN_MUGWORT], r->pollen[POLLEN_RAGWEED], stamp);
     }
-    PUT("device" TAGS "uptime_s=%lu,heap_free_kb=%d", (unsigned long)r->uptime_s, r->heap_free_kb);
+    PUT("device,%s uptime_s=%lu,heap_free_kb=%d", tags, (unsigned long)r->uptime_s, r->heap_free_kb);
     if (r->flags & HAS_RSSI) PUT(",rssi=%d", r->rssi);
     PUT("%s\n", stamp);
     return ok ? (int)used : -1;

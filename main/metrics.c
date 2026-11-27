@@ -12,10 +12,14 @@
 
 static const char *TAG = "metrics";
 
-// Plain HTTP: InfluxDB on the home LAN, see server/README.md. The port is
-// the host port in server/docker-compose.yml.
+// Plain HTTP: InfluxDB on the home LAN, see the esp32-home-dashboard repo.
+// The port is the host port in its docker-compose.yml.
 #define METRICS_PORT "34898"
-#define METRICS_URL  "http://" METRICS_HOST ":" METRICS_PORT "/api/v2/write?org=desk&bucket=desk&precision=s"
+// Every line's tags: which board sent it (fixed) and the room it's in
+// (METRICS_ROOM, per install).
+#define METRICS_TAGS "device=desk,room=" METRICS_ROOM
+_Static_assert(sizeof(METRICS_TAGS) <= METRICS_TAGS_MAX, "METRICS_ROOM too long");
+#define METRICS_URL "http://" METRICS_HOST ":" METRICS_PORT "/api/v2/write?org=desk&bucket=desk&precision=s"
 
 #define BACKLOG_PARTITION "backlog" // see partitions.csv
 #define BACKLOG_BATCH     12
@@ -113,7 +117,8 @@ static void upload_latest(void)
     xSemaphoreGive(s_lock);
 
     post_result_t result = POST_RETRY;
-    if (wifi_is_connected() && metrics_format(&record, s_body, sizeof(s_body)) >= 0) result = post(s_body);
+    if (wifi_is_connected() && metrics_format(&record, METRICS_TAGS, s_body, sizeof(s_body)) >= 0)
+        result = post(s_body);
     bool up = result != POST_RETRY;
     // Log changes only: a line a minute while the server is down is noise.
     static bool first = true;
@@ -141,7 +146,7 @@ static void send_backlog_batch(void)
     size_t used = 0;
     int formatted = 0;
     while (formatted < count) {
-        int n = metrics_format(&records[formatted], s_body + used, sizeof(s_body) - used);
+        int n = metrics_format(&records[formatted], METRICS_TAGS, s_body + used, sizeof(s_body) - used);
         if (n < 0) break;
         used += (size_t)n;
         formatted++;

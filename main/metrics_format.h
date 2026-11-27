@@ -1,6 +1,6 @@
 #pragma once
 
-// Readings for the dashboard in server/: one minute's values as a compact
+// Readings for the home dashboard (../esp32-home-dashboard): one minute's values as a compact
 // record (what the backlog keeps on flash), and as InfluxDB line protocol
 // (what gets uploaded). Pure, no ESP-IDF dependencies, so it also compiles on
 // the PC for the unit tests.
@@ -13,9 +13,12 @@
 // Anything before this (2026-01-01 UTC) means the clock was never set.
 #define METRICS_MIN_VALID_TIME 1767225600L
 
+// Longest tag set metrics_format() takes, terminator included.
+#define METRICS_TAGS_MAX 32
+
 // Longest text one record can format to, terminator included (checked by a
-// test against the largest values each field can hold).
-#define METRICS_RECORD_TEXT_MAX 420
+// test against the largest values each field can hold and the longest tags).
+#define METRICS_RECORD_TEXT_MAX 520
 
 typedef struct {
     long uptime_s;
@@ -54,6 +57,8 @@ void metrics_record_make(const screen_data_t *d, const metrics_device_t *dev, lo
 // the record has its data. Fields are written without an integer suffix so a
 // field is always a float on the server, and each line carries the record's
 // time (none when the clock wasn't set: the server stamps the write).
-// Appending to a buffer is the caller's: pass the rest of it. Returns the
-// length, or -1 if buf is too small.
-int metrics_format(const metrics_record_t *r, char *buf, size_t len);
+// tags: the line protocol tag set every line carries, e.g.
+// "device=desk,room=bedroom" (no spaces or commas inside values), shorter than
+// METRICS_TAGS_MAX. Appending to a buffer is the caller's: pass the rest of it.
+// Returns the length, or -1 if buf is too small or tags too long.
+int metrics_format(const metrics_record_t *r, const char *tags, char *buf, size_t len);
